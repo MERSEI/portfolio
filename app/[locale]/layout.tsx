@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Motion } from "@/components/site/motion";
 import { CONTACT, SITE_URL } from "@/lib/site";
+import { cases } from "@/lib/cases";
 import "../globals.css";
 
 const plexSans = IBM_Plex_Sans({
@@ -39,9 +40,18 @@ export async function generateMetadata(
   const title = isRu
     ? "Alex Fialko — AI-агенты, боты и full-stack продукты"
     : "Alex Fialko — AI agents, bots and full-stack products";
+  const n = cases.length;
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  const ruProjects =
+    mod10 === 1 && mod100 !== 11
+      ? "проект"
+      : mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)
+        ? "проекта"
+        : "проектов";
   const description = isRu
-    ? "Full-Stack & AI Engineer из Праги. AI-агенты, автоматизация, Telegram-боты, продуктовые MVP под ключ: 19 проектов с разбором решений."
-    : "Full-Stack & AI Engineer based in Prague. AI agents, automation, Telegram bots, turnkey product MVPs: 19 projects with the engineering decisions explained.";
+    ? `Full-Stack & AI Engineer из Праги. AI-агенты, автоматизация, Telegram-боты, продуктовые MVP под ключ: ${n} ${ruProjects} с разбором решений.`
+    : `Full-Stack & AI Engineer based in Prague. AI agents, automation, Telegram bots, turnkey product MVPs: ${n} projects with the engineering decisions explained.`;
   return {
     metadataBase: new URL(SITE_URL),
     title: { default: title, template: "%s — Alex Fialko" },

@@ -41,6 +41,11 @@ const en: Shape<typeof ru> = {
       private: "in private repos — architecture shown",
     },
   },
+  highlights: {
+    eyebrow: "By the numbers",
+    title: "Measured, not promised",
+    sub: "Every number comes from a real run or audit and links to the case that explains how it was measured.",
+  },
   proof: {
     eyebrow: "Work",
     title: "What I've built",
@@ -62,6 +67,7 @@ const en: Shape<typeof ru> = {
     },
   },
   casePage: {
+    chartTable: "Show as table",
     problem: "Problem",
     system: "System",
     role: "Role",

@@ -6,7 +6,8 @@ import { Footer } from "@/components/site/footer";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cases, getCase } from "@/lib/cases";
-import { getMeta } from "@/lib/case-meta";
+import { getMeta, sortByPriority } from "@/lib/case-meta";
+import { BarChart } from "@/components/site/bar-chart";
 import { getDictionary } from "@/lib/dictionaries";
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/app/[locale]/layout";
@@ -45,9 +46,10 @@ export default async function CasePage(props: PageProps<"/[locale]/work/[slug]">
   const copy = c[locale as Locale];
   const meta = getMeta(c.slug);
 
-  const index = cases.findIndex((x) => x.slug === slug);
-  const prev = cases[(index - 1 + cases.length) % cases.length];
-  const next = cases[(index + 1) % cases.length];
+  const ordered = sortByPriority(cases);
+  const index = ordered.findIndex((x) => x.slug === slug);
+  const prev = ordered[(index - 1 + ordered.length) % ordered.length];
+  const next = ordered[(index + 1) % ordered.length];
 
   const fields = [
     { label: dict.casePage.problem, body: copy.problem },
@@ -126,7 +128,10 @@ export default async function CasePage(props: PageProps<"/[locale]/work/[slug]">
             <dl
               data-reveal="scale"
               aria-label={dict.casePage.metrics}
-              className="mt-12 grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-3"
+              className={cn(
+                "mt-12 grid gap-px overflow-hidden rounded-xl border border-border bg-border",
+                meta.metrics.length === 1 ? "" : meta.metrics.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-3"
+              )}
             >
               {meta.metrics.map((m) => (
                 <div key={m.value + m.en} className="spotlight bg-card p-5">
@@ -135,6 +140,10 @@ export default async function CasePage(props: PageProps<"/[locale]/work/[slug]">
                 </div>
               ))}
             </dl>
+          )}
+
+          {meta.chart && (
+            <BarChart chart={meta.chart} locale={locale as Locale} tableLabel={dict.casePage.chartTable} />
           )}
 
           <div className="mt-14 space-y-10">
