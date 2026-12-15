@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { IBM_Plex_Sans, IBM_Plex_Mono, Unbounded } from "next/font/google";
 import { notFound } from "next/navigation";
 import { ThemeProvider } from "@/components/theme-provider";
-import { Reveal } from "@/components/site/reveal";
+import { Motion } from "@/components/site/motion";
 import { CONTACT, SITE_URL } from "@/lib/site";
 import "../globals.css";
 
@@ -99,7 +99,7 @@ export default async function LocaleLayout(props: LayoutProps<"/[locale]">) {
           >
             {locale === "ru" ? "К содержимому" : "Skip to content"}
           </a>
-          <Reveal />
+          <Motion />
           {props.children}
         </ThemeProvider>
       </body>

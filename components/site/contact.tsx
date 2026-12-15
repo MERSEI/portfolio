@@ -13,7 +13,7 @@ export function Contact({ dict }: { dict: Dictionary }) {
   return (
     <section id="contact" className="scroll-mt-16 border-b border-border">
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
-        <div data-reveal>
+        <div data-reveal="blur">
           <p className="font-mono text-sm text-warm-accent">{dict.contact.eyebrow}</p>
           <h2 className="mt-3 max-w-3xl font-display text-3xl font-medium tracking-tight sm:text-5xl">
             {dict.contact.title}
@@ -22,21 +22,28 @@ export function Contact({ dict }: { dict: Dictionary }) {
         </div>
 
         <ul className="mt-12 grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-3">
-          {items.map(({ href, label, hint, Icon, external }) => (
-            <li key={label} className="bg-background">
+          {items.map(({ href, label, hint, Icon, external }, i) => (
+            <li
+              key={label}
+              data-reveal
+              style={{ "--reveal-delay": `${i * 90}ms` } as React.CSSProperties}
+              className="bg-background"
+            >
               <Link
                 href={href}
                 {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                className="group flex h-full items-start justify-between gap-4 p-6 transition-colors hover:bg-primary hover:text-primary-foreground"
+                className="fill-up group flex h-full items-start justify-between gap-4 p-6 transition-colors duration-500 hover:text-primary-foreground focus-visible:text-primary-foreground"
               >
                 <span>
-                  <Icon className="size-5 text-warm-accent transition-colors group-hover:text-primary-foreground" />
+                  <Icon className="size-5 text-warm-accent transition-[color,transform] duration-500 ease-[var(--ease-spring)] group-hover:-rotate-6 group-hover:scale-110 group-hover:text-primary-foreground" />
                   <span className="mt-5 block font-display text-lg font-medium">{label}</span>
                   <span className="mt-1 block break-all font-mono text-xs text-muted-foreground transition-colors group-hover:text-primary-foreground/80">
                     {hint}
                   </span>
                 </span>
-                <ArrowUpRight className="size-5 shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                <span className="arrow-fly inline-flex shrink-0">
+                  <ArrowUpRight className="size-5" />
+                </span>
               </Link>
             </li>
           ))}

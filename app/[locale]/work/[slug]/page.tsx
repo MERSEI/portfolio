@@ -61,18 +61,20 @@ export default async function CasePage(props: PageProps<"/[locale]/work/[slug]">
       <Header locale={locale as Locale} dict={dict} />
       <main id="main" className="flex-1">
         <article className="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-24">
+          <div className="intro">
           <Link
             href={`/${locale}#work`}
-            className="inline-flex items-center gap-2 font-mono text-sm text-muted-foreground transition-colors hover:text-foreground"
+            style={{ "--i": 0 } as React.CSSProperties}
+            className="group inline-flex items-center gap-2 font-mono text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
-            <ArrowLeft className="size-4" />
+            <ArrowLeft className="size-4 transition-transform duration-300 group-hover:-translate-x-1" />
             {dict.casePage.back}
           </Link>
 
-          <p className="mt-10 font-mono text-xs uppercase tracking-wider text-warm-accent">
+          <p style={{ "--i": 1 } as React.CSSProperties} className="mt-10 font-mono text-xs uppercase tracking-wider text-warm-accent">
             {dict.proof.categories[meta.category]}
           </p>
-          <div className="mt-3 flex items-start justify-between gap-4">
+          <div style={{ "--i": 2 } as React.CSSProperties} className="mt-3 flex items-start justify-between gap-4">
             <h1 className="font-display text-4xl font-medium tracking-tight sm:text-5xl">{c.title}</h1>
             {c.isPrivateScope && (
               <span className="mt-3 flex shrink-0 items-center gap-1.5 text-sm text-muted-foreground">
@@ -81,9 +83,9 @@ export default async function CasePage(props: PageProps<"/[locale]/work/[slug]">
               </span>
             )}
           </div>
-          <p className="mt-4 text-lg leading-relaxed text-foreground/90">{copy.tagline}</p>
+          <p style={{ "--i": 3 } as React.CSSProperties} className="mt-4 text-lg leading-relaxed text-foreground/90">{copy.tagline}</p>
 
-          <div className="mt-6 flex flex-wrap gap-1.5">
+          <div style={{ "--i": 4 } as React.CSSProperties} className="mt-6 flex flex-wrap gap-1.5">
             {c.stack.map((tech) => (
               <Badge key={tech} variant="secondary" className="font-mono text-[11px] font-normal">
                 {tech}
@@ -92,7 +94,7 @@ export default async function CasePage(props: PageProps<"/[locale]/work/[slug]">
           </div>
 
           {(c.links.live || c.links.repo) && (
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div style={{ "--i": 5 } as React.CSSProperties} className="mt-6 flex flex-wrap gap-3">
               {c.links.live && (
                 <Link
                   href={c.links.live}
@@ -118,13 +120,16 @@ export default async function CasePage(props: PageProps<"/[locale]/work/[slug]">
             </div>
           )}
 
+          </div>
+
           {meta.metrics && (
             <dl
+              data-reveal="scale"
               aria-label={dict.casePage.metrics}
               className="mt-12 grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-3"
             >
               {meta.metrics.map((m) => (
-                <div key={m.value + m.en} className="bg-card p-5">
+                <div key={m.value + m.en} className="spotlight bg-card p-5">
                   <dd className="font-display text-2xl font-medium">{m.value}</dd>
                   <dt className="mt-1 text-xs text-muted-foreground">{m[locale as Locale]}</dt>
                 </div>
@@ -134,31 +139,31 @@ export default async function CasePage(props: PageProps<"/[locale]/work/[slug]">
 
           <div className="mt-14 space-y-10">
             {fields.map((field) => (
-              <div key={field.label} className="border-t border-border pt-6">
+              <div key={field.label} data-reveal className="border-t border-border pt-6">
                 <h2 className="font-mono text-sm text-warm-accent">{field.label}</h2>
                 <p className="mt-3 leading-relaxed text-foreground">{field.body}</p>
               </div>
             ))}
           </div>
 
-          <nav className="mt-16 grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2">
+          <nav data-reveal className="mt-16 grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2">
             <Link
               href={`/${locale}/work/${prev.slug}`}
-              className="group bg-background p-5 transition-colors hover:bg-card"
+              className="spotlight group bg-background p-5 transition-colors duration-300 hover:bg-card"
             >
               <span className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
-                <ArrowLeft className="size-3.5" />
+                <ArrowLeft className="size-3.5 transition-transform duration-300 group-hover:-translate-x-1" />
                 {dict.casePage.prev}
               </span>
               <span className="mt-2 block font-display text-lg">{prev.title}</span>
             </Link>
             <Link
               href={`/${locale}/work/${next.slug}`}
-              className="group bg-background p-5 text-right transition-colors hover:bg-card"
+              className="spotlight group bg-background p-5 text-right transition-colors duration-300 hover:bg-card"
             >
               <span className="flex items-center justify-end gap-2 font-mono text-xs text-muted-foreground">
                 {dict.casePage.next}
-                <ArrowRight className="size-3.5" />
+                <ArrowRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-1" />
               </span>
               <span className="mt-2 block font-display text-lg">{next.title}</span>
             </Link>
