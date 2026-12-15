@@ -26,7 +26,7 @@ export function Proof({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   return (
     <section id="work" className="scroll-mt-16 border-b border-border">
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
-        <div data-reveal>
+        <div data-reveal="blur">
           <p className="font-mono text-sm text-warm-accent">{dict.proof.eyebrow}</p>
           <h2 className="mt-3 font-display text-3xl font-medium tracking-tight sm:text-5xl">
             {dict.proof.title}
@@ -34,7 +34,7 @@ export function Proof({ locale, dict }: { locale: Locale; dict: Dictionary }) {
           <p className="mt-4 max-w-2xl text-muted-foreground">{dict.proof.sub}</p>
         </div>
 
-        <p className="mt-14 font-mono text-xs uppercase tracking-wider text-muted-foreground">
+        <p data-reveal="fade" className="mt-14 font-mono text-xs uppercase tracking-wider text-muted-foreground">
           {dict.proof.featured}
         </p>
         <div className="mt-4 grid gap-5 lg:grid-cols-2">
@@ -45,9 +45,9 @@ export function Proof({ locale, dict }: { locale: Locale; dict: Dictionary }) {
               <Link
                 key={c.slug}
                 href={`/${locale}/work/${c.slug}`}
-                data-reveal
-                style={{ "--reveal-delay": `${(i % 2) * 90}ms` } as React.CSSProperties}
-                className="group relative flex flex-col overflow-hidden rounded-xl border border-border bg-card p-6 transition-colors hover:border-warm-accent sm:p-8"
+                data-reveal="scale"
+                style={{ "--reveal-delay": `${(i % 2) * 110}ms` } as React.CSSProperties}
+                className="spotlight lift group relative flex flex-col overflow-hidden rounded-xl border border-border bg-card p-6 hover:border-warm-accent sm:p-8"
               >
                 <div className="flex items-center justify-between gap-3">
                   <span className="font-mono text-xs uppercase tracking-wider text-warm-accent">
@@ -56,10 +56,12 @@ export function Proof({ locale, dict }: { locale: Locale; dict: Dictionary }) {
                   {c.isPrivateScope ? (
                     <Lock className="size-4 text-muted-foreground" aria-label={dict.proof.privateNote} />
                   ) : (
-                    <ArrowUpRight className="size-5 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-warm-accent" />
+                    <span className="arrow-fly inline-flex">
+                      <ArrowUpRight className="size-5 text-muted-foreground" />
+                    </span>
                   )}
                 </div>
-                <h3 className="mt-6 font-display text-2xl font-medium tracking-tight sm:text-3xl">
+                <h3 className="mt-6 font-display text-2xl font-medium tracking-tight transition-transform duration-500 ease-[var(--ease-out)] group-hover:translate-x-1 sm:text-3xl">
                   {c.title}
                 </h3>
                 <p className="mt-3 text-base leading-relaxed text-foreground/90">{copy.tagline}</p>
@@ -87,7 +89,7 @@ export function Proof({ locale, dict }: { locale: Locale; dict: Dictionary }) {
           })}
         </div>
 
-        <p className="mt-16 font-mono text-xs uppercase tracking-wider text-muted-foreground">
+        <p data-reveal="fade" className="mt-16 font-mono text-xs uppercase tracking-wider text-muted-foreground">
           {dict.proof.more}
         </p>
         <ProofGrid
