@@ -18,6 +18,87 @@ export type Case = {
 
 export const cases: Case[] = [
   {
+    slug: "map-mini-app",
+    title: "Map Directory Mini App",
+    isPrivateScope: true,
+    stack: ["Node.js", "Telegram Mini Apps", "Telegram Bot API", "Geo API (bbox)", "k6", "Railway"],
+    links: {},
+    ru: {
+      tagline: "Каталог на карте внутри Telegram, проверенный нагрузкой до 3 000 человек одновременно",
+      problem:
+        "Клиенту нужен справочник объектов на карте прямо в Telegram: каталог с фильтрами, карточки, платное размещение с модерацией и напоминаниями о продлении. Цель — аудитория порядка 100 000 пользователей, и на вопрос «выдержит ли» нужен был ответ цифрами, а не обещанием.",
+      system:
+        "Один Node-процесс отдаёт Mini App, API и вебхук бота. Пользователь авторизуется подписанным Telegram initData, без отдельной регистрации. Карта запрашивает только объекты в видимой области (bbox), выдача кэшируется на 30 секунд. Напоминания о продлении идут через очередь с лимитом 25 сообщений в секунду, ниже лимита Telegram примерно в 30 в секунду. Нагрузочный сценарий k6 повторяет живого пользователя: открыть приложение с настоящей авторизацией, трижды сдвинуть карту, открыть карточку, полистать каталог с паузами 1–7 секунд. Нагрузка растёт ступенями.",
+      role: "Соло: исследование, архитектура, MVP, нагрузочное тестирование и отчёт для клиента.",
+      outcome:
+        "На демо-стенде из одного экземпляра 1 000 и 3 000 одновременных пользователей прошли с 0% ошибок: p95 196 и 275 мс, из которых около 175 мс занимает сеть до сервера в США. Сервер при этом загружен не больше чем на 0,48 vCPU и 119 МБ памяти. Ограничения теста записаны в отчёте: данные в памяти (87 объектов), нагрузку давал один генератор. Перед продом прогон повторяется с Postgres/PostGIS и реальным объёмом данных.",
+    },
+    en: {
+      tagline: "A map directory inside Telegram, load-tested to 3,000 concurrent users",
+      problem:
+        "The client wanted a map-based directory right inside Telegram: a filterable catalogue, listing cards, paid placement with moderation and renewal reminders. The target is an audience of around 100,000, and \"will it hold\" needed an answer in numbers, not a promise.",
+      system:
+        "A single Node process serves the Mini App, the API and the bot webhook. Users authenticate with signed Telegram initData, no separate sign-up. The map asks only for objects in the visible area (bbox), and responses are cached for 30 seconds. Renewal reminders go through a queue capped at 25 messages per second, below Telegram's limit of roughly 30. The k6 scenario mimics a real user: open the app with genuine auth, pan the map three times, open a card, browse the catalogue, with 1–7 second pauses. Load ramps up in steps.",
+      role: "Solo: research, architecture, MVP, load testing and the client report.",
+      outcome:
+        "On a single-instance demo stack, 1,000 and 3,000 concurrent users ran with 0% errors: p95 of 196 and 275 ms, about 175 ms of which is network to a US server. Peak server load stayed at 0.48 vCPU and 119 MB of memory. The report states the limits: in-memory data (87 objects) and a single load generator. Before production the run is repeated with Postgres/PostGIS and real data volume.",
+    },
+  },
+  {
+    slug: "sales-bot",
+    title: "AI Sales Consultant",
+    isPrivateScope: true,
+    stack: ["Claude API", "Telegram Bot API", "CRM pipeline", "Railway"],
+    links: {},
+    ru: {
+      tagline: "AI-продавец модульных домов, который считает по базе и не выдумывает скидки",
+      problem:
+        "Производителю модульных домов нужен консультант, который отвечает в мессенджере сразу, а не когда освободится менеджер. Главный риск AI-продавца в том, что ради сделки он пообещает несуществующую скидку или посчитает цену «на глаз».",
+      system:
+        "Ответы генерирует Claude, но цены, опции, доставка и условия берутся только из базы знаний компании. Бот выясняет потребность, подбирает модели, считает итог по позициям и называет «от»-цены отдельно, как они заданы. На возражения отвечает составом цены и предложением шоурума, не уступая. Всё, чего нет в базе (нестандартная скидка, спорный случай), передаётся менеджеру с пометкой «нужен менеджер». Диалог помнит сказанное и не переспрашивает. Карточка клиента ведётся по стадиям CRM вплоть до записи на выезд, страница лидов закрыта токеном.",
+      role: "Соло: логика диалога, база знаний, CRM-стадии, деплой и живой прогон.",
+      outcome:
+        "Работает на Railway и подключён к Telegram. В живом прогоне из пяти реплик бот подобрал две модели под запрос, посчитал итог, сходящийся до доллара, выдержал возражение «у конкурента на 30% дешевле», на просьбу о скидке 15% честно передал вопрос менеджеру и предложил рассрочку из базы, а затем записал клиента на выезд со стадией booked в CRM. Ответ занимает около 10 секунд. Найденный недочёт (возражение дважды записалось в карточку) учтён в доработках.",
+    },
+    en: {
+      tagline: "An AI sales rep for modular homes that prices from the catalogue and never invents discounts",
+      problem:
+        "A modular-home maker needed a consultant that replies in the messenger right away, not when a manager is free. The main risk of an AI salesperson is that, to close a deal, it promises a discount that doesn't exist or prices things by guesswork.",
+      system:
+        "Claude writes the replies, but prices, options, delivery and terms come only from the company's knowledge base. The bot finds out what the client needs, suggests models, totals the line items and quotes \"from\" prices separately, exactly as defined. It answers objections with what the price includes and a showroom offer, without caving. Anything not in the base (a non-standard discount, an edge case) goes to a manager flagged \"manager needed\". The dialog remembers what was said and doesn't re-ask. The client card moves through CRM stages up to a booked site visit; the leads page is token-protected.",
+      role: "Solo: dialog logic, knowledge base, CRM stages, deployment and the live run.",
+      outcome:
+        "Running on Railway and connected to Telegram. In a five-message live run the bot matched two models to the request, produced a total that checks out to the dollar, held its ground on \"a competitor is 30% cheaper\", answered a request for 15% off by handing it to a manager and offering the 0% instalment plan from the base, then booked a site visit with the booked stage in CRM. Each reply takes about 10 seconds. The one flaw found (an objection logged twice on the card) is queued for the next iteration.",
+    },
+  },
+  {
+    slug: "rafiq-x",
+    title: "Rafiq: X channel",
+    isPrivateScope: true,
+    stack: ["X API v2", "OAuth 2.0 + PKCE", "SQLite", "Chunked media upload"],
+    links: {},
+    ru: {
+      tagline: "Канал X для системы автопубликаций, где каждый вызов API стоит денег",
+      problem:
+        "Системе публикаций нужен был ещё один канал — X. У X API оплата за использование, ротация refresh-токенов и отдельная загрузка медиа, поэтому наивная интеграция либо разлогинивается через день, либо тихо тратит бюджет.",
+      system:
+        "Адаптер X API v2 публикует текст, фото и видео (видео загружается частями), читает статистику постов и упоминания и отвечает в треде. Владелец подключает аккаунт один раз через OAuth 2.0 + PKCE кнопкой «Подключить X». Токены хранятся в SQLite, потому что refresh-токен меняется при каждом обновлении и в переменных окружения устареет. Callback вынесен из /api: cookie панели с SameSite=Strict не переживает редирект с x.com. Защита от лишних трат: ссылки заблокированы флагом, планировщик пишет посты для X без URL, а упоминания опрашиваются по since_id на собственном интервале.",
+      role: "Соло: адаптер, OAuth-поток, хранение токенов, ограничители расходов.",
+      outcome:
+        "Интеграция влита в main репозитория проекта. Проверка на живом X API (приложение в консоли X, тестовый пост с видео) ещё впереди, поэтому результат здесь описан как реализованный, а не как проверенный в бою.",
+    },
+    en: {
+      tagline: "An X channel for an autoposting system where every API call costs money",
+      problem:
+        "The publishing system needed one more channel: X. The X API is pay-per-use, rotates refresh tokens and has its own media upload flow, so a naive integration either logs itself out within a day or quietly burns the budget.",
+      system:
+        "An X API v2 adapter posts text, photos and video (uploaded in chunks), reads post stats and mentions, and replies in the thread. The owner connects once via OAuth 2.0 + PKCE with a \"Connect X\" button. Tokens live in SQLite because the refresh token rotates on every refresh and would go stale in an env var. The callback sits outside /api: the panel's SameSite=Strict cookie doesn't survive the redirect from x.com. Spend guards: links are blocked behind a flag, the planner writes X posts without URLs, and mentions are polled with since_id on their own interval.",
+      role: "Solo: adapter, OAuth flow, token storage, spend guards.",
+      outcome:
+        "Merged into the project's main branch. The live check against the X API (an app in the X console, a test post with video) is still ahead, so this is described as built, not as battle-tested.",
+    },
+  },
+  {
     slug: "debrief",
     title: "Debrief",
     isPrivateScope: true,
@@ -153,7 +234,7 @@ export const cases: Case[] = [
         "Две очереди BullMQ на Redis между стадиями. Скрапер (headless Chromium) держит низкую конкурентность — он упирается в браузер и I/O; скорер идёт с высокой — он в основном ждёт API. Каждая стадия ретраится независимо, с экспоненциальным backoff, и переживает рестарт процесса, потому что состояние в Redis, а не в памяти. Оценки кэшируются по sha256(текста поста) с TTL 24 часа: один и тот же пост, всплывший под несколькими ключевыми словами, стоит одного GET, а не второго платного вызова Gemini. Ниша не в коде — она в JSON-конфиге по пути из env, так что смена вертикали или запуск второго инстанса под другую нишу это конфиг, а не деплой.",
       role: "Соло-разработка, включая решения по архитектуре очередей.",
       outcome:
-        "Задеплоено на Railway из Dockerfile поверх официального образа Playwright. Порог релевантности гейтит доставку в Telegram, но кэш наполняют все оценённые посты, а не только прошедшие.",
+        "Задеплоено на Railway из Dockerfile поверх официального образа Playwright. Порог релевантности гейтит доставку в Telegram, но кэш наполняют все оценённые посты, а не только прошедшие. Переход на официальный Threads API проверен до заявки: без одобренного App Review keyword_search возвращает только посты самого аккаунта (по слову «animation» 10 из 10 — свои), поэтому скрапер остаётся основным источником, пока ревью не одобрено.",
     },
     en: {
       tagline: "A Threads lead pipeline that survives a crash",
@@ -163,7 +244,7 @@ export const cases: Case[] = [
         "Two BullMQ queues on Redis sit between the stages. The scraper (headless Chromium) runs at low concurrency — it's browser- and I/O-bound; the scorer runs high — it's mostly waiting on an API. Each stage retries independently with exponential backoff and survives a process restart, because state lives in Redis, not memory. Scores are cached by sha256(post text) with a 24h TTL, so the same post surfacing under several keywords costs one Redis GET instead of a second billed Gemini call. The niche isn't in source — it's a JSON config resolved from an env path, so switching verticals or running a second instance is configuration, not a deploy.",
       role: "Solo build, including the queue architecture decisions.",
       outcome:
-        "Deployed on Railway from a Dockerfile built on Playwright's official image. A relevance threshold gates Telegram delivery, while the cache is filled by every scored post, not just the ones that alert.",
+        "Deployed on Railway from a Dockerfile built on Playwright's official image. A relevance threshold gates Telegram delivery, while the cache is filled by every scored post, not just the ones that alert. The move to the official Threads API was tested before applying: without an approved App Review, keyword_search returns only the account's own posts (10 of 10 for “animation”), so the scraper stays the main source until review is approved.",
     },
   },
   {

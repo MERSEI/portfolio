@@ -3,13 +3,14 @@ import { ArrowUpRight, Lock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ProofGrid, type GridCase } from "@/components/site/proof-grid";
 import { cases } from "@/lib/cases";
-import { getMeta } from "@/lib/case-meta";
+import { getMeta, sortByPriority } from "@/lib/case-meta";
 import type { Locale } from "@/app/[locale]/layout";
 import type { Dictionary } from "@/lib/dictionaries";
 
 export function Proof({ locale, dict }: { locale: Locale; dict: Dictionary }) {
-  const featured = cases.filter((c) => getMeta(c.slug).featured);
-  const rest: GridCase[] = cases
+  const ordered = sortByPriority(cases);
+  const featured = ordered.filter((c) => getMeta(c.slug).featured);
+  const rest: GridCase[] = ordered
     .filter((c) => !getMeta(c.slug).featured)
     .map((c) => ({
       slug: c.slug,
